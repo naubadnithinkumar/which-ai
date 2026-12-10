@@ -1,0 +1,84 @@
+{
+  "version": "1.0.0",
+  "notes": "Single source of truth for heuristic fingerprints. Patterns must stay compatible with both JavaScript and Python regex engines: no named groups, no lookbehind, no \\p{..}, ASCII-oriented. Flags: i (ignore case), m (multiline). 'weight' feeds the provider score, 'ai' feeds the AI-vs-human score (may be negative). 'max_hits' caps repeated matches. Signals without 'provider' only affect the AI score.",
+  "providers": [
+    { "id": "openai",    "name": "OpenAI",     "default_family": "GPT-4o / GPT-4.x / GPT-5", "aliases": ["chatgpt", "gpt", "open ai"] },
+    { "id": "anthropic", "name": "Anthropic",  "default_family": "Claude",                   "aliases": ["claude"] },
+    { "id": "google",    "name": "Google",     "default_family": "Gemini",                   "aliases": ["gemini", "bard", "palm"] },
+    { "id": "meta",      "name": "Meta",       "default_family": "Llama",                    "aliases": ["llama", "meta ai"] },
+    { "id": "mistral",   "name": "Mistral AI", "default_family": "Mistral / Mixtral",        "aliases": ["mistral", "mixtral", "le chat"] },
+    { "id": "deepseek",  "name": "DeepSeek",   "default_family": "DeepSeek-V3",              "aliases": ["deepseek"] },
+    { "id": "xai",       "name": "xAI",        "default_family": "Grok",                     "aliases": ["grok", "x.ai"] }
+  ],
+  "signals": [
+    { "id": "self_id:openai",    "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) chatgpt\\b|\\b(?:developed|created|trained|made) by openai\\b", "flags": "i", "provider": "openai", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:anthropic", "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) claude\\b|\\b(?:developed|created|trained|made) by anthropic\\b", "flags": "i", "provider": "anthropic", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:google",    "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) (?:gemini|bard)\\b|\\b(?:developed|created|trained|made) by google\\b", "flags": "i", "provider": "google", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:meta",      "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) (?:llama|meta ai)\\b|\\b(?:developed|created|trained|made) by meta\\b", "flags": "i", "provider": "meta", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:mistral",   "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) (?:le chat|mistral)\\b|\\b(?:developed|created|trained|made) by mistral\\b", "flags": "i", "provider": "mistral", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:deepseek",  "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) deepseek\\b|\\b(?:developed|created|trained|made) by deepseek\\b", "flags": "i", "provider": "deepseek", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "self_id:xai",       "type": "regex", "pattern": "\\b(?:i(?:'|’)?m|i am) grok\\b|\\b(?:developed|created|trained|made|built) by xai\\b", "flags": "i", "provider": "xai", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+
+    { "id": "ai:self_reference",  "type": "regex", "pattern": "\\bas an ai\\b|\\bas a (?:large )?language model\\b", "flags": "i", "ai": 3.0, "max_hits": 1 },
+    { "id": "ai:closing_offer",   "type": "regex", "pattern": "let me know if you(?:'|’)?d like|feel free to (?:ask|reach out)|i hope this helps|if you have any (?:other |more |further )?questions", "flags": "i", "ai": 1.2, "max_hits": 2 },
+    { "id": "ai:summary_phrase",  "type": "regex", "pattern": "\\b(?:in conclusion|in summary|to summarize)\\b", "flags": "i", "ai": 0.6, "max_hits": 1 },
+    { "id": "ai:cliche",          "type": "regex", "pattern": "\\btapestry\\b|\\btestament to\\b|navigat(?:e|ing) the complexities|\\bever-evolving\\b|\\bmultifaceted\\b|plays? a (?:crucial|pivotal|vital) role|it(?:'|’)s (?:important|worth) (?:to note|noting)|\\bseamless(?:ly)?\\b|\\brobust\\b", "flags": "i", "ai": 0.6, "max_hits": 4 },
+    { "id": "ai:bold_labels",     "type": "regex", "pattern": "^\\s*(?:[-*]\\s+|\\d+\\.\\s+)?\\*\\*[^*\\n]{2,60}\\*\\*:?", "flags": "m", "ai": 0.5, "max_hits": 3 },
+    { "id": "ai:headings",        "type": "stat", "when": [{ "stat": "heading_count", "op": ">=", "value": 2 }], "ai": 0.5 },
+    { "id": "ai:low_burstiness",  "type": "stat", "when": [{ "stat": "sentence_len_cv", "op": "<=", "value": 0.35 }, { "stat": "sentences", "op": ">=", "value": 5 }], "ai": 0.8 },
+
+    { "id": "ai:template_placeholder", "type": "regex", "pattern": "\\[(?:your|recipient|company|hiring|insert|meeting|date|name|city|email|phone)[^\\]\\n]{0,40}\\]", "flags": "i", "ai": 1.5, "max_hits": 1 },
+    { "id": "human:slang",        "type": "regex", "pattern": "\\b(?:lol|lmao|tbh|idk|imo|imho|gonna|wanna|kinda|sorta|ngl|omg|btw)\\b", "flags": "i", "ai": -1.2, "max_hits": 3 },
+    { "id": "human:repeat_punct", "type": "regex", "pattern": "[!?]{2,}|\\.{4,}", "flags": "", "ai": -0.5, "max_hits": 2 },
+    { "id": "human:high_burstiness", "type": "stat", "when": [{ "stat": "sentence_len_cv", "op": ">=", "value": 0.75 }, { "stat": "sentences", "op": ">=", "value": 4 }, { "stat": "bullet_ratio", "op": "<", "value": 0.2 }, { "stat": "heading_count", "op": "==", "value": 0 }, { "stat": "bold_line_count", "op": "==", "value": 0 }], "ai": -0.8 },
+
+    { "id": "openai:delve",           "type": "regex", "pattern": "\\bdelv(?:e|es|ed|ing)\\b", "flags": "i", "provider": "openai", "weight": 1.0, "ai": 0.8, "max_hits": 2 },
+    { "id": "openai:language_model",  "type": "regex", "pattern": "\\bas an ai language model\\b", "flags": "i", "provider": "openai", "family": "GPT-3.5 / early GPT-4", "weight": 1.5, "ai": 1.0, "max_hits": 1 },
+    { "id": "openai:knowledge_update","type": "regex", "pattern": "as of my (?:last )?(?:knowledge )?(?:update|cutoff|training)", "flags": "i", "provider": "openai", "weight": 1.2, "ai": 1.5, "max_hits": 1 },
+    { "id": "openai:cant_assist",     "type": "regex", "pattern": "i(?:'|’)?m sorry,? but i can(?:'|’)?t (?:assist|help) with that", "flags": "i", "provider": "openai", "weight": 1.5, "ai": 2.0, "max_hits": 1 },
+    { "id": "openai:offer_more",      "type": "regex", "pattern": "\\b(?:would you like|do you want) me to\\b|\\bif you want,? i can\\b|\\bwant me to\\b", "flags": "i", "provider": "openai", "weight": 0.8, "ai": 0.8, "max_hits": 2 },
+    { "id": "openai:opener",          "type": "regex", "pattern": "^\\s*(?:certainly|absolutely|of course|sure thing|great question)[!,.]", "flags": "i", "provider": "openai", "weight": 0.5, "ai": 0.8, "max_hits": 1 },
+    { "id": "ai:transitions",         "type": "regex", "pattern": "\\b(?:moreover|furthermore|additionally),", "flags": "i", "ai": 0.4, "max_hits": 3 },
+    { "id": "ai:em_dash",             "type": "stat", "when": [{ "stat": "em_dash_per_100w", "op": ">=", "value": 1.0 }], "ai": 0.4 },
+    { "id": "openai:emoji_headings",  "type": "stat", "when": [{ "stat": "emoji_heading_count", "op": ">=", "value": 1 }], "provider": "openai", "weight": 1.0, "ai": 0.8 },
+
+    { "id": "openai:bold_in_heading",   "type": "regex", "pattern": "^#{1,6}[ \\t]+\\*\\*[^*\\n]+\\*\\*[ \\t]*$", "flags": "m", "provider": "openai", "weight": 1.5, "ai": 1.0, "max_hits": 2 },
+    { "id": "openai:padded_table",      "type": "regex", "pattern": "^\\|(?: :?-{3,}:? \\|)+[ \\t]*$", "flags": "m", "provider": "openai", "weight": 1.0, "ai": 0.5, "max_hits": 1 },
+    { "id": "openai:chatgpt_assets",    "type": "regex", "pattern": "images\\.openai\\.com|chatgpt\\.com/|oaiusercontent\\.com", "flags": "i", "provider": "openai", "weight": 4.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "openai:summary_label",     "type": "regex", "pattern": "^\\*\\*(?:in short|in summary|conclusion|remember|bottom line|tl;dr|key takeaway|one question):\\*\\*", "flags": "im", "provider": "openai", "weight": 1.0, "ai": 0.8, "max_hits": 1 },
+    { "id": "openai:copy_artifacts",    "type": "regex", "pattern": "&#x20;|\\\\\\*|[,.]\\\\$", "flags": "m", "provider": "openai", "weight": 0.8, "ai": 0.5, "max_hits": 1 },
+    { "id": "openai:citation_chip",     "type": "regex", "pattern": "^[A-Z][A-Za-z]{2,}\\+\\d+[ \\t]*$", "flags": "m", "provider": "openai", "weight": 1.0, "ai": 0.5, "max_hits": 1 },
+    { "id": "anthropic:bold_line_headings", "type": "stat", "when": [{ "stat": "bold_line_count", "op": ">=", "value": 2 }, { "stat": "heading_count", "op": "==", "value": 0 }], "provider": "anthropic", "weight": 1.0, "ai": 0.5 },
+    { "id": "anthropic:period_bold_bullet", "type": "regex", "pattern": "^[ \\t]*[-*][ \\t]+\\*\\*[^*\\n]+\\.\\*\\*", "flags": "m", "provider": "anthropic", "weight": 1.0, "ai": 0.5, "max_hits": 1 },
+    { "id": "anthropic:closing_offer",  "type": "regex", "pattern": "\\b[Ii]f you(?:(?:'|’)re| tell me| have| share| let me know| give me| are)\\b[^\\n]{0,200}?\\bI can\\b", "flags": "", "provider": "anthropic", "weight": 1.0, "ai": 0.8, "max_hits": 1 },
+    { "id": "anthropic:product",        "type": "regex", "pattern": "\\bclaude (?:docs|artifacts?|projects?)\\b|\\bincognito chat\\b", "flags": "i", "provider": "anthropic", "weight": 2.0, "ai": 1.5, "max_hits": 1 },
+    { "id": "anthropic:compact_table",  "type": "regex", "pattern": "^\\|(?::?-{3,}:?\\|)+[ \\t]*$", "flags": "m", "provider": "anthropic", "weight": 0.5, "ai": 0.3, "max_hits": 1 },
+    { "id": "anthropic:happy_to_help",  "type": "regex", "pattern": "i(?:'|’)?d be (?:happy|glad) to help", "flags": "i", "provider": "anthropic", "weight": 0.8, "ai": 0.8, "max_hits": 1 },
+    { "id": "anthropic:transparency",   "type": "regex", "pattern": "\\bi (?:should|want to) (?:note|mention|flag|be (?:clear|transparent|upfront|honest))", "flags": "i", "provider": "anthropic", "weight": 1.0, "ai": 0.8, "max_hits": 2 },
+    { "id": "anthropic:no_ability",     "type": "regex", "pattern": "i don(?:'|’)?t (?:actually )?have (?:the ability|access to|personal|real-time)", "flags": "i", "provider": "anthropic", "weight": 0.6, "ai": 1.2, "max_hits": 1 },
+    { "id": "anthropic:you_are_right",  "type": "regex", "pattern": "\\byou(?:'|’)?re (?:absolutely )?right\\b", "flags": "i", "provider": "anthropic", "weight": 0.6, "ai": 0.4, "max_hits": 1 },
+    { "id": "anthropic:vocabulary",     "type": "regex", "pattern": "\\b(?:genuinely|nuanced|thoughtful|worth flagging|worth considering)\\b", "flags": "i", "provider": "anthropic", "weight": 0.4, "ai": 0.3, "max_hits": 3 },
+    { "id": "anthropic:hedged_advice",  "type": "regex", "pattern": "\\bi(?:'|’)?d (?:gently )?(?:push back|suggest|recommend|caution|encourage)\\b", "flags": "i", "provider": "anthropic", "weight": 0.6, "ai": 0.4, "max_hits": 2 },
+    { "id": "anthropic:that_said",      "type": "regex", "pattern": "\\bthat (?:said|being said),", "flags": "i", "provider": "anthropic", "weight": 0.3, "ai": 0.2, "max_hits": 2 },
+
+    { "id": "google:just_a_model",    "type": "regex", "pattern": "i(?:'|’)?m (?:just )?a language model", "flags": "i", "provider": "google", "weight": 1.5, "ai": 2.0, "max_hits": 1 },
+    { "id": "google:okay_heres",      "type": "regex", "pattern": "^\\s*okay,? here(?:'|’)s", "flags": "i", "provider": "google", "weight": 1.0, "ai": 0.8, "max_hits": 1 },
+    { "id": "google:breakdown",       "type": "regex", "pattern": "here(?:'|’)s (?:a|the) (?:[a-z-]+ )?(?:breakdown|rundown|overview)", "flags": "i", "provider": "google", "weight": 0.7, "ai": 0.6, "max_hits": 1 },
+    { "id": "google:key_sections",    "type": "regex", "pattern": "\\b(?:key (?:considerations|takeaways|features|points|differences)|important considerations)\\b", "flags": "i", "provider": "google", "weight": 0.5, "ai": 0.4, "max_hits": 2 },
+    { "id": "ai:standalone_bold_label", "type": "regex", "pattern": "^\\*\\*[^*\\n]{2,60}:\\*\\*\\s*$", "flags": "m", "ai": 0.3, "max_hits": 1 },
+    { "id": "google:in_essence",      "type": "regex", "pattern": "\\bin essence\\b", "flags": "i", "provider": "google", "weight": 0.4, "ai": 0.3, "max_hits": 1 },
+
+    { "id": "meta:here_is",          "type": "regex", "pattern": "^\\s*here is (?:a|an|the|some)\\b", "flags": "i", "provider": "meta", "weight": 0.7, "ai": 0.5, "max_hits": 1 },
+    { "id": "meta:cannot",           "type": "regex", "pattern": "\\bi cannot (?:provide|create|help|fulfill|generate|assist)\\b", "flags": "i", "provider": "meta", "weight": 0.9, "ai": 1.2, "max_hits": 1 },
+    { "id": "meta:anything_else",    "type": "regex", "pattern": "is there anything else i can (?:help you with|do for you)", "flags": "i", "provider": "meta", "weight": 0.7, "ai": 1.0, "max_hits": 1 },
+
+    { "id": "mistral:numbered_bold", "type": "regex", "pattern": "^\\s*\\d+\\.\\s+\\*\\*[^*\\n]+\\*\\*:", "flags": "m", "provider": "mistral", "weight": 0.4, "ai": 0.3, "max_hits": 3 },
+
+    { "id": "deepseek:think_tag",    "type": "regex", "pattern": "</?think>", "flags": "i", "provider": "deepseek", "family": "DeepSeek-R1 (reasoning)", "weight": 3.0, "ai": 3.0, "max_hits": 1 },
+    { "id": "deepseek:okay_so",      "type": "regex", "pattern": "^\\s*(?:<think>\\s*)?okay,? so (?:the user|i need to|i(?:'|’)?m)", "flags": "i", "provider": "deepseek", "family": "DeepSeek-R1 (reasoning)", "weight": 1.5, "ai": 1.5, "max_hits": 1 },
+    { "id": "deepseek:the_user",     "type": "regex", "pattern": "\\bthe user (?:is asking|wants|asked|might|probably)\\b", "flags": "i", "provider": "deepseek", "family": "DeepSeek-R1 (reasoning)", "weight": 0.8, "ai": 1.0, "max_hits": 2 },
+    { "id": "deepseek:wait",         "type": "regex", "pattern": "\\bwait,? (?:no|but|let me|actually)\\b", "flags": "i", "provider": "deepseek", "family": "DeepSeek-R1 (reasoning)", "weight": 0.5, "ai": 0.3, "max_hits": 2 },
+
+    { "id": "xai:style",             "type": "regex", "pattern": "hitchhiker(?:'|’)?s guide|maximally truth-seeking|\\bunfiltered\\b", "flags": "i", "provider": "xai", "weight": 1.0, "ai": 0.5, "max_hits": 1 }
+  ]
+}

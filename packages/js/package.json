@@ -1,0 +1,47 @@
+{
+  "name": "which-llm",
+  "version": "0.1.0",
+  "description": "Guess which LLM provider/model generated a piece of text (heuristic, LLM-judge and ML modes).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/which-llm.global.js",
+  "jsdelivr": "./dist/which-llm.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./browser": "./dist/which-llm.global.js",
+    "./signatures.json": "./src/signatures.json",
+    "./package.json": "./package.json"
+  },
+  "bin": { "which-llm": "./dist/cli.cjs" },
+  "files": ["dist", "src/signatures.json", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "keywords": ["llm", "ai-detection", "chatgpt", "claude", "gemini", "attribution", "stylometry"],
+  "scripts": {
+    "sync-spec": "node ../../scripts/sync-spec.mjs",
+    "build": "npm run sync-spec && tsup",
+    "test": "npm run sync-spec && vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "peerDependencies": {
+    "@huggingface/transformers": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "@huggingface/transformers": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ajv": "^8.17.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

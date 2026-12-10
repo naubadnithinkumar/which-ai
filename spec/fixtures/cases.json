@@ -1,0 +1,56 @@
+[
+  {
+    "id": "openai_style",
+    "expected_top": "openai",
+    "expected_label": "likely_ai",
+    "text": "Certainly! Let's delve into the key ideas behind compound interest.\n\n### 💡 What It Is\nCompound interest is interest earned on both the original principal and the interest that has already accumulated — which is why it grows so quickly over time.\n\n### 📈 Why It Matters\n- **Growth:** Your money grows exponentially rather than linearly.\n- **Time:** The earlier you start, the more powerful the effect becomes.\n- **Consistency:** Regular contributions amplify the results — even small ones.\n\nMoreover, understanding this concept plays a crucial role in long-term financial planning. In summary, starting early is the single most effective strategy.\n\nWould you like me to create a simple table showing how $1,000 grows over 30 years?"
+  },
+  {
+    "id": "anthropic_style",
+    "expected_top": "anthropic",
+    "expected_label": "likely_ai",
+    "text": "I'd be happy to help you think through this decision. I should note that I don't have access to your company's financials, so my suggestions are necessarily general.\n\nThat said, a few things are genuinely worth considering. First, the timing of the migration matters more than the tooling: teams that migrate during a feature freeze tend to have a smoother experience. Second, I'd recommend running both systems in parallel for at least one release cycle, because it surfaces the nuanced edge cases that tests rarely catch.\n\nI'd gently push back on the idea of doing everything in a single weekend. It's a thoughtful goal, but the risk profile is quite different from an incremental rollout. Let me know if you'd like to walk through a phased plan together."
+  },
+  {
+    "id": "google_style",
+    "expected_top": "google",
+    "expected_label": "likely_ai",
+    "text": "Okay, here's a breakdown of the main differences between solar and wind energy.\n\n**Key Considerations:**\n\n*   **Reliability:** Solar output depends on daylight, while wind output depends on weather patterns.\n*   **Cost:** Both have seen dramatic price declines over the past decade.\n*   **Land use:** Wind farms can share land with agriculture more easily.\n\n**Important Considerations:**\n\nIn essence, the best choice depends on your location, budget, and grid access. Many regions combine both sources to balance supply throughout the year."
+  },
+  {
+    "id": "deepseek_r1_style",
+    "expected_top": "deepseek",
+    "expected_label": "likely_ai",
+    "text": "<think>\nOkay, so the user is asking how many prime numbers are below 20. Let me list them. 2, 3, 5, 7, 11, 13, 17, 19. Wait, let me double-check 15 — no, 15 is divisible by 3. So that's eight primes. The user probably wants just the count.\n</think>\n\nThere are **8** prime numbers below 20: 2, 3, 5, 7, 11, 13, 17, and 19."
+  },
+  {
+    "id": "meta_style",
+    "expected_top": "meta",
+    "expected_label": "likely_ai",
+    "text": "Here is a short poem about the ocean:\n\nThe waves roll in with silver light,\nThey whisper secrets through the night,\nThe tide pulls back, the shore stands still,\nThe ocean bends to no one's will.\n\nI cannot provide a longer version without more details on the style you prefer. Is there anything else I can help you with?"
+  },
+  {
+    "id": "self_identified_claude",
+    "expected_top": "anthropic",
+    "expected_label": "likely_ai",
+    "text": "I'm Claude, an AI assistant made by Anthropic. I can help with writing, analysis, coding, and answering questions. What would you like to work on today?"
+  },
+  {
+    "id": "chatgpt_app_style",
+    "expected_top": "openai",
+    "expected_label": "likely_ai",
+    "text": "A **binary search** finds an item in a sorted list by repeatedly halving the search range.\n\n## **How it works**\n\n- **Start:** Look at the middle element.\n- **Compare:** If the target is smaller, search the left half; otherwise search the right half.\n- **Repeat:** Continue until the item is found or the range is empty.\n\n## **Time complexity**\n\n| Case    | Steps    |\n| ------- | -------- |\n| Best    | O(1)     |\n| Average | O(log n) |\n| Worst   | O(log n) |\n\nThis is why binary search is so much faster than checking every element one by one, especially for large lists.\n\n**In short:** Binary search trades a sorted input for dramatically fewer comparisons."
+  },
+  {
+    "id": "claude_app_style",
+    "expected_top": "anthropic",
+    "expected_label": "likely_ai",
+    "text": "Binary search finds an item in a sorted list by cutting the search range in half at every step.\n\n**How it works**\n\n- **Check the middle.** Compare the target with the middle element.\n- **Discard half.** If the target is smaller, everything to the right can be ignored, and vice versa.\n- **Repeat.** Keep halving until you find the item or run out of range.\n\n**Why it's fast**\n\nEach step removes half of what's left, so a list of a million items needs at most about twenty comparisons. A linear scan might need all million.\n\n**The catch**\n\nThe list has to be sorted first. If you only search once, sorting may cost more than it saves.\n\nIf you tell me which language you're using, I can show you an implementation with the usual off-by-one traps called out."
+  },
+  {
+    "id": "human_casual",
+    "expected_top": null,
+    "expected_label": "likely_human",
+    "text": "ok so i finally tried that ramen place downtown lol. honestly kinda overrated?? the broth was fine but they forgot my egg and the line was insane. my friend loved it tho. idk, maybe I'll go back on a weekday when it's not packed. anyway, gonna stick with the tiny spot near my apartment for now, it's cheaper and the guy there remembers my order."
+  }
+]

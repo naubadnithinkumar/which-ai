@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "which-llm"
+version = "0.1.0"
+description = "Guess which LLM provider/model generated a piece of text (heuristic, LLM-judge and ML modes)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["llm", "ai-detection", "chatgpt", "claude", "gemini", "attribution", "stylometry"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Text Processing :: Linguistic",
+]
+
+[project.optional-dependencies]
+ml = ["onnxruntime>=1.17", "tokenizers>=0.15", "huggingface_hub>=0.20", "numpy>=1.24"]
+dev = ["pytest>=7", "jsonschema>=4.20"]
+
+[project.scripts]
+which-llm = "which_llm.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/which_llm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

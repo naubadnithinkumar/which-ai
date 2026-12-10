@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>which-llm — which AI wrote this?</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e3e3e0;
+    --accent: #3b5bdb; --accent-soft: #e7ecff; --warn: #8a5a00; --warn-bg: #fff6e0;
+    --hl: #ffe9a8; --hl-ai: #e5e7eb; --bar: #3b5bdb; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1d1d20; --ink: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #8da2ff; --accent-soft: #252b45; --warn: #ffcf70; --warn-bg: #2f2716;
+      --hl: #5b4a12; --hl-ai: #34343a; --bar: #8da2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 20px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  textarea { width: 100%; min-height: 300px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 8px;
+             background: var(--bg); color: var(--ink); font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { padding: 7px 12px; cursor: pointer; font-size: 14px; border-right: 1px solid var(--line); }
+  .seg label:last-of-type { border-right: 0; }
+  .seg input:checked + label { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button.primary { color: #111; } }
+  button:disabled { opacity: 0.55; cursor: progress; }
+  .muted { color: var(--muted); font-size: 13px; }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  .settings { display: grid; grid-template-columns: 110px 1fr; gap: 8px 10px; align-items: center; margin-top: 10px; }
+  .settings input, .settings select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 100%; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .top .name { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+  .top .fam { color: var(--muted); }
+  .big-pct { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .meter { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .meter > div { height: 100%; background: var(--bar); border-radius: 99px; transition: width 0.3s; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+  .cands { display: grid; grid-template-columns: 90px 1fr 52px; gap: 6px 10px; align-items: center; font-size: 14px; }
+  .cands .meter { margin: 0; height: 6px; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .warn { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-top: 10px; }
+  .hltext { white-space: pre-wrap; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 320px; overflow: auto;
+            background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 1px; }
+  mark.generic { background: var(--hl-ai); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .stack > * + * { margin-top: 16px; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 10px; }
+  .error { color: #c92a2a; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>which-llm</h1>
+    <p>Paste a text to estimate whether an AI wrote it, and which provider. Results are probabilistic estimates, not proof.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="in-h">
+      <h2 id="in-h">Text</h2>
+      <label for="text" class="sr">Text to analyse</label>
+      <textarea id="text" placeholder="Paste text here…"></textarea>
+      <div class="row">
+        <div class="seg" role="radiogroup" aria-label="Detection mode">
+          <input type="radio" name="mode" id="m-hybrid" value="hybrid" checked><label for="m-hybrid">Hybrid</label>
+          <input type="radio" name="mode" id="m-heuristic" value="heuristic"><label for="m-heuristic">Heuristic</label>
+          <input type="radio" name="mode" id="m-ml" value="ml"><label for="m-ml">ML</label>
+        </div>
+        <button class="primary" id="go">Analyse</button>
+        <button id="sample" title="Load a sample text">Sample</button>
+        <span class="muted" id="count"></span>
+      </div>
+      <p class="muted" id="mode-help"></p>
+
+      <details id="judge-box">
+        <summary>Settings (judge key for Hybrid, model for ML)</summary>
+        <div class="settings">
+          <label for="j-provider">Provider</label>
+          <select id="j-provider">
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI</option>
+            <option value="google">Google</option>
+          </select>
+          <label for="j-key">API key</label>
+          <input id="j-key" type="password" autocomplete="off" placeholder="Your own API key">
+          <label for="j-model">Model</label>
+          <input id="j-model" placeholder="default">
+          <label for="ml-model">ML model</label>
+          <input id="ml-model" placeholder="your-name/which-llm-detector (required for ML mode)">
+        </div>
+        <p class="muted">The key stays in this browser (localStorage). It is sent only to the provider you pick, never anywhere else.
+          <button id="forget" style="padding:2px 8px;font-size:12px">Forget key</button></p>
+      </details>
+    </section>
+
+    <section class="stack" id="out" aria-live="polite">
+      <div class="card empty">Results will appear here.</div>
+    </section>
+  </div>
+</main>
+
+<script src="./which-llm.global.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const W = window.WhichLLM;
+  const LS = "which-llm:";
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const pct = (x) => `${Math.round(x * 100)}%`;
+
+  const HELP = {
+    hybrid: "Offline fingerprints, plus a second opinion from an LLM judge if you add an API key below.",
+    heuristic: "Offline fingerprints only. Instant and private: nothing leaves your browser.",
+    ml: "Runs a trained classifier in your browser. Needs a model repo id in Settings (no public model is published yet; see ml/README.md).",
+  };
+  const SAMPLE = "Certainly! Let's delve into the key ideas behind compound interest.\n\n### 💡 What It Is\nCompound interest is interest earned on both the original principal and the interest that has already accumulated — which is why it grows so quickly over time.\n\n### 📈 Why It Matters\n- **Growth:** Your money grows exponentially rather than linearly.\n- **Time:** The earlier you start, the more powerful the effect becomes.\n\nMoreover, understanding this concept plays a crucial role in long-term financial planning.\n\nWould you like me to create a simple table showing how $1,000 grows over 30 years?";
+
+  for (const id of ["j-provider", "j-key", "j-model", "ml-model"]) {
+    const v = localStorage.getItem(LS + id);
+    if (v) $(id).value = v;
+    $(id).addEventListener("change", () => localStorage.setItem(LS + id, $(id).value));
+  }
+  $("forget").onclick = () => { localStorage.removeItem(LS + "j-key"); $("j-key").value = ""; };
+
+  const mode = () => document.querySelector('input[name="mode"]:checked').value;
+  const syncHelp = () => { $("mode-help").textContent = HELP[mode()]; };
+  document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", syncHelp));
+  syncHelp();
+  const syncCount = () => { const n = ($("text").value.match(/\S+/g) || []).length; $("count").textContent = n ? `${n} words` : ""; };
+  $("text").addEventListener("input", syncCount);
+  $("sample").onclick = () => { $("text").value = SAMPLE; syncCount(); };
+  $("text").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") run(); });
+  $("go").onclick = run;
+
+  let transformers = null;
+  async function run() {
+    const text = $("text").value;
+    if (!text.trim()) { $("text").focus(); return; }
+    let m = mode();
+    const key = $("j-key").value.trim();
+    const judgeCfg = key ? { provider: $("j-provider").value, apiKey: key, model: $("j-model").value.trim() || undefined } : false;
+    let fallbackNote = null;
+    if (m === "ml" && !$("ml-model").value.trim() && judgeCfg) {
+      // No ML model, but the user gave a judge key: use the LLM judge (hybrid) rather than failing.
+      m = "hybrid";
+      fallbackNote = `ML mode has no model configured, so this ran Hybrid mode with your ${$("j-provider").selectedOptions[0].text} judge instead.`;
+    }
+    const opts = { mode: m };
+    if (m === "hybrid") opts.judge = judgeCfg;
+    if (m === "ml") {
+      const model = $("ml-model").value.trim();
+      if (!model) {
+        $("judge-box").open = true;
+        $("ml-model").focus();
+        $("out").innerHTML = `<div class="card"><p><strong>ML mode needs a model.</strong> No public which-llm model is published yet.
+          Train and publish one with the scripts in <code>ml/</code> (see ml/README.md), then enter its Hugging Face repo id in
+          <em>ML model</em> under Settings. Or use Hybrid mode with an API key (it asks an LLM), or Heuristic mode (offline).</p></div>`;
+        return;
+      }
+      opts.ml = { model };
+      try {
+        transformers = transformers || await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3");
+        opts.ml.transformers = transformers;
+      } catch (e) { /* detect() will report MLUnavailableError */ }
+    }
+    $("go").disabled = true;
+    $("go").textContent = m === "hybrid" && opts.judge ? "Asking judge…" : m === "ml" ? "Loading model…" : "Analysing…";
+    try {
+      const r = await W.detect(text, opts);
+      if (m === "hybrid" && !opts.judge) {
+        r.warnings = r.warnings.map((w) => w.startsWith("Hybrid mode: no judge") ? "Hybrid mode: add an API key under Settings for a second opinion. Showing heuristic results." : w);
+      }
+      if (fallbackNote) r.warnings.unshift(fallbackNote);
+      render(r, text);
+    } catch (e) {
+      $("out").innerHTML = `<div class="card"><p class="error"><strong>${esc(e.name || "Error")}:</strong> ${esc(e.message)}</p></div>`;
+    } finally {
+      $("go").disabled = false; $("go").textContent = "Analyse";
+    }
+  }
+
+  function highlight(text, evidence) {
+    const spans = [];
+    for (const e of evidence) for (const [s, t] of e.spans || []) spans.push({ s, t, sig: e.signal, generic: !e.provider });
+    spans.sort((a, b) => a.s - b.s || b.t - a.t);
+    let out = "", pos = 0;
+    for (const sp of spans) {
+      if (sp.s < pos) continue; // skip overlaps
+      out += esc(text.slice(pos, sp.s));
+      out += `<mark class="${sp.generic ? "generic" : ""}" title="${esc(sp.sig)}">${esc(text.slice(sp.s, sp.t))}</mark>`;
+      pos = sp.t;
+    }
+    return out + esc(text.slice(pos));
+  }
+
+  function render(r, text) {
+    const t = r.top;
+    const ai = r.ai_generated;
+    const labels = { likely_ai: "Likely AI", uncertain: "Uncertain", likely_human: "Likely human" };
+    const cands = r.candidates.map((c) => `
+      <span>${esc(c.provider)}</span>
+      <div class="meter" role="img" aria-label="${esc(c.provider)} ${pct(c.confidence)}"><div style="width:${c.confidence * 100}%"></div></div>
+      <span class="num">${pct(c.confidence)}</span>`).join("");
+    const ev = r.evidence.map((e) => `
+      <tr><td><code>${esc(e.signal)}</code>${e.detail ? `<div class="muted">${esc(e.detail)}</div>` : ""}</td>
+      <td>${esc(e.provider || "any AI")}</td>
+      <td>${e.match ? `<code>${esc(e.match.length > 40 ? e.match.slice(0, 40) + "…" : e.match)}</code>` : ""}${e.count > 1 ? ` ×${e.count}` : ""}</td>
+      <td class="num">${e.weight}</td></tr>`).join("");
+    const st = Object.entries(r.stats).map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td><td class="num">${v}</td></tr>`).join("");
+
+    $("out").innerHTML = `
+      <div class="card">
+        <h2>Most likely source</h2>
+        <div class="top">
+          <div><div class="name">${t ? esc(t.provider) : "Undetermined"}</div>
+            <div class="fam">${t ? esc(t.family) : "No provider fingerprints found"}</div></div>
+          <div class="big-pct">${t ? pct(t.confidence) : "–"}</div>
+        </div>
+        ${t ? `<div class="meter"><div style="width:${t.confidence * 100}%"></div></div>` : ""}
+        <div class="row" style="justify-content:space-between">
+          <span>AI-generated: <strong>${pct(ai.probability)}</strong> <span class="pill">${labels[ai.label]}</span></span>
+          <span class="muted">modes: ${r.modes_used.join(" + ")}</span>
+        </div>
+        ${r.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join("")}
+      </div>
+      <div class="card"><h2>All providers</h2><div class="cands">${cands}</div></div>
+      <div class="card"><h2>Evidence in text</h2>
+        <div class="hltext">${highlight(text, r.evidence)}</div>
+        <p class="muted">Yellow = provider fingerprint, grey = generic AI pattern. Hover a highlight to see its signal.</p>
+        ${ev ? `<table><thead><tr><th>Signal</th><th>Points to</th><th>Match</th><th class="num">Weight</th></tr></thead><tbody>${ev}</tbody></table>` : `<p class="muted">No signals matched.</p>`}
+      </div>
+      <div class="card"><h2>Text statistics</h2><table><tbody>${st}</tbody></table></div>
+      <div class="card">
+        <div class="top"><h2 style="margin:0">Raw JSON</h2><button id="copy">Copy JSON</button></div>
+        <details><summary>Show</summary><pre class="hltext">${esc(JSON.stringify(r, null, 2))}</pre></details>
+      </div>`;
+    $("copy").onclick = async () => {
+      await navigator.clipboard.writeText(JSON.stringify(r, null, 2));
+      $("copy").textContent = "Copied"; setTimeout(() => ($("copy").textContent = "Copy JSON"), 1500);
+    };
+  }
+})();
+</script>
+</body>
+</html>

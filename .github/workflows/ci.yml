@@ -1,0 +1,21 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: npm ci --prefix packages/js
+      - name: spec copies are in sync
+        run: node scripts/sync-spec.mjs && git diff --exit-code
+      - run: npm run build
+      - run: npm --prefix packages/js test && npm --prefix packages/js run typecheck
+      - run: pip install -e "packages/python[dev]"
+      - run: cd packages/python && pytest -q   # includes JS<->Python parity tests

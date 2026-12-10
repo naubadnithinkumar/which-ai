@@ -1,0 +1,7 @@
+transformers>=4.44
+datasets>=2.20
+torch>=2.2
+accelerate>=0.33
+optimum[onnxruntime]>=1.21
+huggingface_hub>=0.24
+numpy
