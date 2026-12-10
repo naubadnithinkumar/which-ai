@@ -1,6 +1,6 @@
 """ML mode: a fine-tuned transformer classifier exported to ONNX.
 
-Optional dependencies: `pip install "which-llm[ml]"` (onnxruntime, tokenizers, huggingface_hub, numpy).
+Optional dependencies: `pip install "which-ai[ml]"` (onnxruntime, tokenizers, huggingface_hub, numpy).
 The model repo must contain `onnx/model.onnx`, `tokenizer.json` and `config.json` (with `id2label`
 whose labels are provider ids plus `human`) — the same layout transformers.js uses, so one model
 serves both the Python and JS packages. See ml/README.md for how to train and publish one.
@@ -15,7 +15,7 @@ from typing import Callable, Dict, Optional
 MAX_TOKENS = 512
 NO_MODEL_MESSAGE = (
     "No ML model configured. ML mode needs a trained classifier: pass ml={'model': '<hf repo id or local dir>'}, "
-    "set WHICH_LLM_ML_MODEL, or pass ml=<callable>. See ml/README.md to train and publish one."
+    "set WHICH_AI_ML_MODEL, or pass ml=<callable>. See ml/README.md to train and publish one."
 )
 
 Classifier = Callable[[str], Dict[str, float]]
@@ -29,7 +29,7 @@ class OnnxClassifier:
     """Lazy-loading ONNX classifier. Call it like a function: clf(text) -> {label: prob}."""
 
     def __init__(self, model: Optional[str] = None, cache_dir: Optional[str] = None) -> None:
-        resolved = model or os.environ.get("WHICH_LLM_ML_MODEL")
+        resolved = model or os.environ.get("WHICH_AI_ML_MODEL")
         if not resolved:
             raise MLUnavailableError(NO_MODEL_MESSAGE)
         self.model = resolved
@@ -48,7 +48,7 @@ class OnnxClassifier:
             from tokenizers import Tokenizer
         except ImportError as e:  # pragma: no cover - depends on environment
             raise MLUnavailableError(
-                'ML mode needs optional dependencies: pip install "which-llm[ml]"'
+                'ML mode needs optional dependencies: pip install "which-ai[ml]"'
             ) from e
 
         def fetch(name: str) -> str:

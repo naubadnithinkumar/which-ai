@@ -28,5 +28,5 @@ Browser, without a bundler:
 
 CLI: `npx which-ai essay.txt`, `cat essay.txt | npx which-ai --mode heuristic`.
 
-The result follows [`spec/result.schema.json`](https://github.com/naubadnithinkumar/which-llm/blob/main/spec/result.schema.json). TypeScript types are exported (`DetectionResult`, `DetectOptions`, …).
-See the [project README](https://github.com/naubadnithinkumar/which-llm#readme) for the full reference and accuracy caveats.
+The result follows [`spec/result.schema.json`](https://github.com/naubadnithinkumar/which-ai/blob/main/spec/result.schema.json). TypeScript types are exported (`DetectionResult`, `DetectOptions`, …).
+See the [project README](https://github.com/naubadnithinkumar/which-ai#readme) for the full reference and accuracy caveats.

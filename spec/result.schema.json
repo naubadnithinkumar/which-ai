@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/which-llm/which-llm/spec/result.schema.json",
-  "title": "which-llm detection result",
+  "$id": "https://github.com/naubadnithinkumar/which-ai/blob/main/spec/result.schema.json",
+  "title": "which-ai detection result",
   "type": "object",
   "required": ["schema_version", "mode", "modes_used", "ai_generated", "top", "candidates", "evidence", "stats", "warnings"],
   "additionalProperties": false,

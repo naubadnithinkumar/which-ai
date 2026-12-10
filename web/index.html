@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>which-llm — which AI wrote this?</title>
+<title>which-ai — which AI wrote this?</title>
 <style>
   :root {
     --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e3e3e0;
@@ -73,7 +73,7 @@
 <body>
 <main>
   <header>
-    <h1>which-llm</h1>
+    <h1>which-ai</h1>
     <p>Paste a text to estimate whether an AI wrote it, and which provider. Results are probabilistic estimates, not proof.</p>
   </header>
 
@@ -108,7 +108,7 @@
           <label for="j-model">Model</label>
           <input id="j-model" placeholder="default">
           <label for="ml-model">ML model</label>
-          <input id="ml-model" placeholder="your-name/which-llm-detector (required for ML mode)">
+          <input id="ml-model" placeholder="your-name/which-ai-detector (required for ML mode)">
         </div>
         <p class="muted">The key stays in this browser (localStorage). It is sent only to the provider you pick, never anywhere else.
           <button id="forget" style="padding:2px 8px;font-size:12px">Forget key</button></p>
@@ -121,12 +121,12 @@
   </div>
 </main>
 
-<script src="./which-llm.global.js"></script>
+<script src="./which-ai.global.js"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const W = window.WhichLLM;
-  const LS = "which-llm:";
+  const W = window.WhichAI;
+  const LS = "which-ai:";
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pct = (x) => `${Math.round(x * 100)}%`;
 
@@ -174,7 +174,7 @@
       if (!model) {
         $("judge-box").open = true;
         $("ml-model").focus();
-        $("out").innerHTML = `<div class="card"><p><strong>ML mode needs a model.</strong> No public which-llm model is published yet.
+        $("out").innerHTML = `<div class="card"><p><strong>ML mode needs a model.</strong> No public which-ai model is published yet.
           Train and publish one with the scripts in <code>ml/</code> (see ml/README.md), then enter its Hugging Face repo id in
           <em>ML model</em> under Settings. Or use Hybrid mode with an API key (it asks an LLM), or Heuristic mode (offline).</p></div>`;
         return;

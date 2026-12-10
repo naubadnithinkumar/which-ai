@@ -1,8 +1,8 @@
 """Export the fine-tuned model to ONNX in the layout both packages load, and optionally publish it.
 
-  python ml/export_onnx.py --model ml/out/model --out ml/out/onnx [--push your-hf-user/which-llm-detector]
+  python ml/export_onnx.py --model ml/out/model --out ml/out/onnx [--push your-hf-user/which-ai-detector]
 
-Output layout (what transformers.js and which_llm.ml.OnnxClassifier expect):
+Output layout (what transformers.js and which_ai.ml.OnnxClassifier expect):
   config.json        (with id2label)
   tokenizer.json
   onnx/model.onnx
@@ -50,7 +50,7 @@ def main() -> None:
         api.create_repo(args.push, exist_ok=True)
         api.upload_folder(folder_path=str(out), repo_id=args.push)
         print(f"pushed to https://huggingface.co/{args.push}")
-        print(f"use it with: WHICH_LLM_ML_MODEL={args.push}  or  detect(text, mode='ml', ml={{'model': '{args.push}'}})")
+        print(f"use it with: WHICH_AI_ML_MODEL={args.push}  or  detect(text, mode='ml', ml={{'model': '{args.push}'}})")
 
 
 if __name__ == "__main__":

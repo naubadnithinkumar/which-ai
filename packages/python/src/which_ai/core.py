@@ -73,8 +73,8 @@ def detect(text: str, mode: str = "hybrid", judge: JudgeArg = None, ml: MLArg = 
     mode:
       "hybrid"    (default) heuristic + LLM judge when a judge key is available, else heuristic only.
       "heuristic" offline fingerprinting only; no network, no dependencies.
-      "ml"        ONNX classifier (needs `pip install "which-llm[ml]"`).
-    judge: a Judge, a dict of Judge kwargs, False to disable, or None to read WHICH_LLM_JUDGE_KEY.
+      "ml"        ONNX classifier (needs `pip install "which-ai[ml]"`).
+    judge: a Judge, a dict of Judge kwargs, False to disable, or None to read WHICH_AI_JUDGE_KEY.
     ml:    a callable text -> {label: prob}, or {"model": "<hf repo or local dir>"}.
     Returns a JSON-serialisable dict matching spec/result.schema.json.
     """
@@ -95,7 +95,7 @@ def detect(text: str, mode: str = "hybrid", judge: JudgeArg = None, ml: MLArg = 
         j = _resolve_judge(judge)
         if j is None or not j.configured:
             warnings.append("Hybrid mode: no judge API key configured, so only the heuristic engine ran. "
-                            "Pass judge=... or set WHICH_LLM_JUDGE_KEY.")
+                            "Pass judge=... or set WHICH_AI_JUDGE_KEY.")
         else:
             try:
                 verdict = run_judge(text, j)

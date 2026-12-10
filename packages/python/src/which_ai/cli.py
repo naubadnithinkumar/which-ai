@@ -1,4 +1,4 @@
-"""Command line: which-llm [--mode hybrid|heuristic|ml] [--judge PROVIDER] [--judge-model M] FILE|-"""
+"""Command line: which-ai [--mode hybrid|heuristic|ml] [--judge PROVIDER] [--judge-model M] FILE|-"""
 from __future__ import annotations
 
 import argparse
@@ -11,11 +11,11 @@ from .judge import Judge
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(prog="which-llm", description="Guess which LLM provider/model wrote a text.")
+    ap = argparse.ArgumentParser(prog="which-ai", description="Guess which LLM provider/model wrote a text.")
     ap.add_argument("file", nargs="?", default="-", help="text file to analyse, or - for stdin (default)")
     ap.add_argument("--mode", choices=MODES, default="hybrid")
     ap.add_argument("--judge", choices=["anthropic", "openai", "google"],
-                    help="judge provider for hybrid mode (key from WHICH_LLM_JUDGE_KEY or the provider's env var)")
+                    help="judge provider for hybrid mode (key from WHICH_AI_JUDGE_KEY or the provider's env var)")
     ap.add_argument("--judge-model", help="override the judge model id")
     ap.add_argument("--ml-model", help="Hugging Face repo id or local directory for ml mode")
     ap.add_argument("--compact", action="store_true", help="print JSON on one line")

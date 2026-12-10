@@ -1,4 +1,4 @@
-"""Evaluate which-llm on labelled samples and write a markdown report.
+"""Evaluate which-ai on labelled samples and write a markdown report.
 
   python eval/evaluate.py eval/data/raid.jsonl eval/samples              # heuristic, test split
   python eval/evaluate.py eval/samples --split all
@@ -29,8 +29,8 @@ sys.path.insert(0, str(ROOT / "packages" / "python" / "src"))
 sys.path.insert(0, str(ROOT / "eval"))
 
 from dataset import load  # noqa: E402
-from which_llm import Judge, detect  # noqa: E402
-from which_llm._spec import providers  # noqa: E402
+from which_ai import Judge, detect  # noqa: E402
+from which_ai._spec import providers  # noqa: E402
 
 PROVIDER_IDS = [p["id"] for p in providers()]
 
@@ -90,7 +90,7 @@ def summarize(res):
 
 def report(res, args, sources):
     s = summarize(res)
-    L = [f"# which-llm evaluation — {datetime.date.today().isoformat()}", "",
+    L = [f"# which-ai evaluation — {datetime.date.today().isoformat()}", "",
          f"- mode: `{args.mode}`{' (judge: ' + args.judge + ')' if args.judge else ''}",
          f"- split: `{args.split}` · samples: {s['n']} ({s['n_ai']} AI, {s['n_human']} human)",
          f"- data: {', '.join(sources)}", "",

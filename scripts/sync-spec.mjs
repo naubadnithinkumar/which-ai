@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "spec", "signatures.json");
 const targets = [
   join(root, "packages", "js", "src", "signatures.json"),
-  join(root, "packages", "python", "src", "which_llm", "data", "signatures.json"),
+  join(root, "packages", "python", "src", "which_ai", "data", "signatures.json"),
 ];
 for (const t of targets) {
   mkdirSync(dirname(t), { recursive: true });

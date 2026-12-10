@@ -4,7 +4,7 @@ dist/
 __pycache__/
 *.egg-info/
 .pytest_cache/
-web/which-llm.global.js
+web/which-ai.global.js
 ml/data/
 ml/out/
 eval/data/

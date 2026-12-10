@@ -13,7 +13,7 @@ SCHEMA_VERSION = "1.0"
 
 @lru_cache(maxsize=1)
 def load_signatures() -> Dict[str, Any]:
-    data = resources.files("which_llm").joinpath("data/signatures.json").read_text(encoding="utf-8")
+    data = resources.files("which_ai").joinpath("data/signatures.json").read_text(encoding="utf-8")
     return json.loads(data)
 
 

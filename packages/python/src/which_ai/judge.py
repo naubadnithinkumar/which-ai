@@ -31,7 +31,7 @@ class Judge:
     """Configuration for the LLM judge.
 
     provider: 'anthropic' | 'openai' | 'google'
-    api_key:  falls back to WHICH_LLM_JUDGE_KEY, then the provider's usual env var.
+    api_key:  falls back to WHICH_AI_JUDGE_KEY, then the provider's usual env var.
     model:    defaults per provider (see DEFAULT_MODELS).
     base_url: optional override (e.g. an OpenAI-compatible gateway).
     """
@@ -49,7 +49,7 @@ class Judge:
             raise ValueError(f"Unsupported judge provider {self.provider!r}; use one of {sorted(DEFAULT_MODELS)}")
         if not self.api_key:
             fallback = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "google": "GEMINI_API_KEY"}
-            self.api_key = os.environ.get("WHICH_LLM_JUDGE_KEY") or os.environ.get(fallback[self.provider])
+            self.api_key = os.environ.get("WHICH_AI_JUDGE_KEY") or os.environ.get(fallback[self.provider])
         self.model = self.model or DEFAULT_MODELS[self.provider]
 
     @property
@@ -58,11 +58,11 @@ class Judge:
 
     @classmethod
     def from_env(cls) -> Optional["Judge"]:
-        key = os.environ.get("WHICH_LLM_JUDGE_KEY")
+        key = os.environ.get("WHICH_AI_JUDGE_KEY")
         if not key:
             return None
-        return cls(provider=os.environ.get("WHICH_LLM_JUDGE_PROVIDER", "anthropic"), api_key=key,
-                   model=os.environ.get("WHICH_LLM_JUDGE_MODEL") or None)
+        return cls(provider=os.environ.get("WHICH_AI_JUDGE_PROVIDER", "anthropic"), api_key=key,
+                   model=os.environ.get("WHICH_AI_JUDGE_MODEL") or None)
 
 
 JUDGE_MIN_CONFIDENCE = 0.5

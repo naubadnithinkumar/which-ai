@@ -15,12 +15,12 @@ python ml/collect.py --model anthropic:claude-haiku-5-5 --model openai:gpt-4.1-m
 python ml/train.py --data ml/data/corpus.jsonl --base distilroberta-base
 
 # 3. Export to ONNX (+ int8 quantized) and publish to the Hugging Face Hub
-python ml/export_onnx.py --push your-name/which-llm-detector
+python ml/export_onnx.py --push your-name/which-ai-detector
 ```
 
 To use it:
-- Python: `detect(text, mode="ml", ml={"model": "your-name/which-llm-detector"})`, or set `WHICH_LLM_ML_MODEL`
-- JS: `detect(text, { mode: "ml", ml: { model: "your-name/which-llm-detector" } })`
+- Python: `detect(text, mode="ml", ml={"model": "your-name/which-ai-detector"})`, or set `WHICH_AI_ML_MODEL`
+- JS: `detect(text, { mode: "ml", ml: { model: "your-name/which-ai-detector" } })`
 - Web UI: enter the repo id in the "ML model" field
 
 Data tips:

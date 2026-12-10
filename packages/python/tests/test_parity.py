@@ -9,7 +9,7 @@ import subprocess
 
 import pytest
 
-from which_llm import detect
+from which_ai import detect
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 JS_CLI = ROOT / "packages" / "js" / "dist" / "cli.cjs"

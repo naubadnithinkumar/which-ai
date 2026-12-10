@@ -1,9 +1,9 @@
 {
-  "name": "which-llm-monorepo",
+  "name": "which-ai-monorepo",
   "private": true,
   "scripts": {
     "sync-spec": "node scripts/sync-spec.mjs",
-    "build": "npm --prefix packages/js run build && node -e \"require('fs').copyFileSync('packages/js/dist/which-llm.global.js','web/which-llm.global.js')\"",
+    "build": "npm --prefix packages/js run build && node -e \"require('fs').copyFileSync('packages/js/dist/which-ai.global.js','web/which-ai.global.js')\"",
     "test:js": "npm --prefix packages/js test",
     "test:py": "cd packages/python && .venv/bin/python -m pytest -q",
     "test": "npm run build && npm run test:js && npm run test:py",

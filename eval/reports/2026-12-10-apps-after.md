@@ -1,4 +1,4 @@
-# which-llm evaluation — 2026-12-10
+# which-ai evaluation — 2026-12-10
 
 - mode: `heuristic`
 - split: `all` · samples: 22 (22 AI, 0 human)

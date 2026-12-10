@@ -4,9 +4,9 @@ import pathlib
 import jsonschema
 import pytest
 
-import which_llm
-from which_llm import Judge, detect
-from which_llm import judge as judge_mod
+import which_ai
+from which_ai import Judge, detect
+from which_ai import judge as judge_mod
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 SCHEMA = json.loads((ROOT / "spec" / "result.schema.json").read_text())
@@ -20,7 +20,7 @@ def validate(result):
 
 @pytest.fixture(autouse=True)
 def _no_env_judge(monkeypatch):
-    for k in ("WHICH_LLM_JUDGE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"):
+    for k in ("WHICH_AI_JUDGE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(k, raising=False)
 
 
@@ -86,7 +86,7 @@ def test_hybrid_judge_error_falls_back(monkeypatch):
 
 
 def test_judge_reads_env(monkeypatch):
-    monkeypatch.setenv("WHICH_LLM_JUDGE_KEY", "k")
+    monkeypatch.setenv("WHICH_AI_JUDGE_KEY", "k")
     monkeypatch.setattr(judge_mod, "call_judge_raw",
                         lambda j, p: '{"provider":"human","confidence":0.9,"ai_generated_probability":0.1,"reasons":[]}')
     r = detect(CASES[-1]["text"])
@@ -111,9 +111,9 @@ def test_ml_human():
 
 
 def test_ml_without_model_fails_clearly(monkeypatch):
-    from which_llm import MLUnavailableError
+    from which_ai import MLUnavailableError
 
-    monkeypatch.delenv("WHICH_LLM_ML_MODEL", raising=False)
+    monkeypatch.delenv("WHICH_AI_ML_MODEL", raising=False)
     with pytest.raises(MLUnavailableError, match="No ML model configured"):
         detect(CASES[0]["text"], mode="ml")
 
@@ -132,7 +132,7 @@ def test_empty_text():
 
 
 def test_cli(capsys, tmp_path):
-    from which_llm.cli import main
+    from which_ai.cli import main
 
     f = tmp_path / "t.txt"
     f.write_text(CASES[3]["text"])
@@ -142,4 +142,4 @@ def test_cli(capsys, tmp_path):
 
 
 def test_version():
-    assert which_llm.__version__
+    assert which_ai.__version__

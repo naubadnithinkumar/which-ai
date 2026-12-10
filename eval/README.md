@@ -1,6 +1,6 @@
 # Evaluation
 
-The evaluation measures how accurate which-llm is on texts whose real author we know. It also helps tune
+The evaluation measures how accurate which-ai is on texts whose real author we know. It also helps tune
 the fingerprints. Without these numbers, the tool's confidence scores are untested guesses.
 
 ## 1. Add labelled samples

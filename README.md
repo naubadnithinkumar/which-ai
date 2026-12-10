@@ -1,4 +1,4 @@
-# which-llm
+# which-ai
 
 Guess **whether a text was AI-generated and which provider/model wrote it**: OpenAI, Anthropic, Google,
 Meta, Mistral, DeepSeek or xAI. It's one function, published to npm and PyPI, with identical output in both,
@@ -11,15 +11,15 @@ plus a single-page web UI.
 ## Install
 
 ```bash
-npm install which-llm          # JS / TS (Node 18+, browsers, Deno, Bun, edge)
-pip install which-llm          # Python 3.9+, zero dependencies
-pip install "which-llm[ml]"    # + ML mode
+npm install which-ai          # JS / TS (Node 18+, browsers, Deno, Bun, edge)
+pip install which-ai          # Python 3.9+, zero dependencies
+pip install "which-ai[ml]"    # + ML mode
 ```
 
 ## Use
 
 ```ts
-import { detect, detectSync } from "which-llm";
+import { detect, detectSync } from "which-ai";
 
 const r = await detect(text);                       // hybrid (default)
 const h = detectSync(text);                         // heuristic only, synchronous
@@ -28,7 +28,7 @@ const m = await detect(text, { mode: "ml" });       // needs: npm i @huggingface
 ```
 
 ```python
-from which_llm import detect, Judge
+from which_ai import detect, Judge
 
 r = detect(text)                                    # hybrid (default)
 r = detect(text, mode="heuristic")
@@ -37,12 +37,12 @@ r = detect(text, mode="ml")
 ```
 
 ```html
-<script src="https://unpkg.com/which-llm/dist/which-llm.global.js"></script>
-<script> WhichLLM.detect(text).then(console.log) </script>
+<script src="https://unpkg.com/which-ai/dist/which-ai.global.js"></script>
+<script> WhichAI.detect(text).then(console.log) </script>
 ```
 
-CLI (both packages ship one): `which-llm essay.txt`, `cat essay.txt | which-llm --mode heuristic`,
-`which-llm --judge anthropic essay.txt`.
+CLI (both packages ship one): `which-ai essay.txt`, `cat essay.txt | which-ai --mode heuristic`,
+`which-ai --judge anthropic essay.txt`.
 
 ## Modes
 
@@ -52,8 +52,8 @@ CLI (both packages ship one): `which-llm essay.txt`, `cat essay.txt | which-llm 
 | `heuristic` | Regex and stylometric fingerprints from [`spec/signatures.json`](spec/signatures.json): self-identification, refusal templates, signature phrases, markdown habits, em-dash rate, sentence burstiness. | No | none |
 | `ml` | A fine-tuned transformer classifier (ONNX), run locally. Train and publish one with [`ml/`](ml/README.md). | Model download once | optional |
 
-**Judge keys.** Pass `judge` explicitly, or set `WHICH_LLM_JUDGE_KEY`, plus optionally
-`WHICH_LLM_JUDGE_PROVIDER` (`anthropic` \| `openai` \| `google`) and `WHICH_LLM_JUDGE_MODEL`.
+**Judge keys.** Pass `judge` explicitly, or set `WHICH_AI_JUDGE_KEY`, plus optionally
+`WHICH_AI_JUDGE_PROVIDER` (`anthropic` \| `openai` \| `google`) and `WHICH_AI_JUDGE_MODEL`.
 
 Default judge models: `claude-haiku-5-5`, `gpt-4.1-mini`, `gemini-2.5-flash`. Override them with `model`.
 
@@ -127,7 +127,7 @@ The parity test fails if the two engines drift apart.
 ## Publishing
 
 Tag `vX.Y.Z` after bumping the version in `packages/js/package.json`, `packages/python/pyproject.toml`,
-`packages/python/src/which_llm/__init__.py` and `packages/js/src/index.ts`. The
+`packages/python/src/which_ai/__init__.py` and `packages/js/src/index.ts`. The
 [`publish`](.github/workflows/publish.yml) workflow then publishes to npm (needs `NPM_TOKEN`) and to PyPI
 (trusted publishing).
 

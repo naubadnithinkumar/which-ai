@@ -1,6 +1,6 @@
-"""which-llm: guess which LLM provider/model generated a piece of text.
+"""which-ai: guess which LLM provider/model generated a piece of text.
 
-    >>> from which_llm import detect
+    >>> from which_ai import detect
     >>> result = detect("Certainly! Let's delve into ...", mode="heuristic")
     >>> result["top"]["provider"]
     'OpenAI'
