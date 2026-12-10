@@ -1,15 +1,15 @@
-// which-llm [--mode hybrid|heuristic|ml] [--judge anthropic|openai|google] [--judge-model M] [--ml-model M] [--compact] [FILE|-]
+// which-ai [--mode hybrid|heuristic|ml] [--judge anthropic|openai|google] [--judge-model M] [--ml-model M] [--compact] [FILE|-]
 import { readFileSync } from "node:fs";
 import { detect, MODES } from "./core";
 import type { JudgeProvider, Mode } from "./types";
 
-const HELP = `Usage: which-llm [options] [FILE|-]
+const HELP = `Usage: which-ai [options] [FILE|-]
 
 Guess which LLM provider/model wrote a text. Reads stdin when FILE is - or omitted.
 
 Options:
   --mode <hybrid|heuristic|ml>        detection mode (default: hybrid)
-  --judge <anthropic|openai|google>   judge provider for hybrid mode (key: WHICH_LLM_JUDGE_KEY or provider env var)
+  --judge <anthropic|openai|google>   judge provider for hybrid mode (key: WHICH_AI_JUDGE_KEY or provider env var)
   --judge-model <id>                  override the judge model
   --ml-model <repo>                   Hugging Face repo for ml mode
   --compact                           single-line JSON
@@ -46,7 +46,7 @@ async function main(argv: string[]): Promise<number> {
 main(process.argv.slice(2)).then(
   (code) => process.exit(code),
   (err) => {
-    console.error(`which-llm: ${err.message}`);
+    console.error(`which-ai: ${err.message}`);
     process.exit(1);
   },
 );

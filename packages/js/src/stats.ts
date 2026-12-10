@@ -1,4 +1,4 @@
-// Text statistics. Must stay numerically identical to packages/python/src/which_llm/stats.py.
+// Text statistics. Must stay numerically identical to packages/python/src/which_ai/stats.py.
 import { round4 } from "./spec";
 import type { Stats } from "./types";
 

@@ -2,7 +2,7 @@ import { defineConfig } from "tsup";
 
 export default defineConfig([
   // Library: ESM + CJS + type declarations
-  { entry: { index: "src/index.ts" }, format: ["esm", "cjs"], dts: true, clean: true, target: "es2020" },
+  { entry: { index: "src/index.ts" }, format: ["esm", "cjs"], dts: true, target: "es2020" },
   // CLI (Node)
   {
     entry: { cli: "src/cli.ts" },
@@ -11,11 +11,11 @@ export default defineConfig([
     target: "node18",
     banner: { js: "#!/usr/bin/env node" },
   },
-  // Browser global build: <script src=".../which-llm.global.js"> exposes window.WhichLLM
+  // Browser global build: <script src=".../which-ai.global.js"> exposes window.WhichAI
   {
-    entry: { "which-llm": "src/index.ts" },
+    entry: { "which-ai": "src/index.ts" },
     format: ["iife"],
-    globalName: "WhichLLM",
+    globalName: "WhichAI",
     platform: "browser",
     minify: true,
     target: "es2020",

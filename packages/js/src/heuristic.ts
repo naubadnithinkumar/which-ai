@@ -1,4 +1,4 @@
-// Offline fingerprinting engine. Must stay numerically identical to packages/python/src/which_llm/heuristic.py.
+// Offline fingerprinting engine. Must stay numerically identical to packages/python/src/which_ai/heuristic.py.
 import { PROVIDERS, SPEC, round4, type SignalSpec } from "./spec";
 import type { Candidate, DetectionResult, Evidence, Stats } from "./types";
 

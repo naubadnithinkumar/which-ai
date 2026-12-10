@@ -79,7 +79,7 @@ export async function detect(text: string, options: DetectOptions = {}): Promise
     const j = resolveJudge(options.judge);
     if (!j || !j.apiKey) {
       warnings.push(
-        "Hybrid mode: no judge API key configured, so only the heuristic engine ran. Pass options.judge or set WHICH_LLM_JUDGE_KEY.",
+        "Hybrid mode: no judge API key configured, so only the heuristic engine ran. Pass options.judge or set WHICH_AI_JUDGE_KEY.",
       );
     } else {
       try {

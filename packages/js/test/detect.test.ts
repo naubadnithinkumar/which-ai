@@ -16,7 +16,7 @@ function check(r: unknown) {
   if (!ok) throw new Error(JSON.stringify(validate.errors, null, 2));
 }
 
-const ENV_KEYS = ["WHICH_LLM_JUDGE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "WHICH_LLM_JUDGE_PROVIDER"];
+const ENV_KEYS = ["WHICH_AI_JUDGE_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "WHICH_AI_JUDGE_PROVIDER"];
 const saved: Record<string, string | undefined> = {};
 beforeEach(() => {
   for (const k of ENV_KEYS) {
@@ -108,7 +108,7 @@ describe("hybrid", () => {
   });
 
   it("can be disabled", async () => {
-    process.env.WHICH_LLM_JUDGE_KEY = "k";
+    process.env.WHICH_AI_JUDGE_KEY = "k";
     const r = await detect(cases[0].text, { judge: false });
     expect(r.modes_used).toEqual(["heuristic"]);
   });
@@ -127,7 +127,7 @@ describe("ml", () => {
   });
 
   it("fails clearly when no model is configured", async () => {
-    delete process.env.WHICH_LLM_ML_MODEL;
+    delete process.env.WHICH_AI_ML_MODEL;
     const pipeline = vi.fn();
     await expect(detect(cases[0].text, { mode: "ml", ml: { transformers: { pipeline } } })).rejects.toThrow(/No ML model configured/);
     expect(pipeline).not.toHaveBeenCalled();

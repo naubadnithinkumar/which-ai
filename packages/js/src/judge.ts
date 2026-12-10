@@ -33,15 +33,15 @@ export interface JudgeVerdict {
 const env = (k: string): string | undefined =>
   typeof process !== "undefined" && process.env ? process.env[k] : undefined;
 
-/** Fill in defaults; reads WHICH_LLM_JUDGE_KEY / provider env vars when running under Node. */
+/** Fill in defaults; reads WHICH_AI_JUDGE_KEY / provider env vars when running under Node. */
 export function resolveJudge(cfg: JudgeConfig | false | undefined): Required<Pick<JudgeConfig, "provider" | "model">> & JudgeConfig | null {
   if (cfg === false) return null;
   const c: JudgeConfig = cfg ?? {};
-  const provider = (c.provider ?? (env("WHICH_LLM_JUDGE_PROVIDER") as JudgeProvider) ?? "anthropic").toLowerCase() as JudgeProvider;
+  const provider = (c.provider ?? (env("WHICH_AI_JUDGE_PROVIDER") as JudgeProvider) ?? "anthropic").toLowerCase() as JudgeProvider;
   if (!(provider in DEFAULT_JUDGE_MODELS)) throw new Error(`Unsupported judge provider "${provider}"`);
   const fallbackEnv = { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", google: "GEMINI_API_KEY" }[provider];
-  const apiKey = c.apiKey ?? env("WHICH_LLM_JUDGE_KEY") ?? (cfg ? env(fallbackEnv) : undefined);
-  const model = c.model ?? env("WHICH_LLM_JUDGE_MODEL") ?? DEFAULT_JUDGE_MODELS[provider];
+  const apiKey = c.apiKey ?? env("WHICH_AI_JUDGE_KEY") ?? (cfg ? env(fallbackEnv) : undefined);
+  const model = c.model ?? env("WHICH_AI_JUDGE_MODEL") ?? DEFAULT_JUDGE_MODELS[provider];
   return { ...c, provider, apiKey, model };
 }
 

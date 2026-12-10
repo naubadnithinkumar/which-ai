@@ -28,11 +28,11 @@ async function loadTransformers(cfg: MLConfig) {
 
 export const NO_MODEL_MESSAGE =
   "No ML model configured. ML mode needs a trained classifier: pass ml.model (a Hugging Face repo id), " +
-  "set WHICH_LLM_ML_MODEL, or pass ml.classifier. See ml/README.md to train and publish one.";
+  "set WHICH_AI_ML_MODEL, or pass ml.classifier. See ml/README.md to train and publish one.";
 
 export function getClassifier(cfg: MLConfig = {}): Promise<Classifier> {
   if (cfg.classifier) return Promise.resolve(cfg.classifier);
-  const model = cfg.model || (typeof process !== "undefined" ? process.env?.WHICH_LLM_ML_MODEL : undefined);
+  const model = cfg.model || (typeof process !== "undefined" ? process.env?.WHICH_AI_ML_MODEL : undefined);
   if (!model) return Promise.reject(new MLUnavailableError(NO_MODEL_MESSAGE));
   if (!cache.has(model)) {
     const p = (async () => {
